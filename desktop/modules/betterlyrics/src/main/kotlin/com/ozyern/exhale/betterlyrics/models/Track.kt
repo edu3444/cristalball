@@ -1,0 +1,53 @@
+/*
+ * Copyright (C) 2026 ozyern and contributors
+ * Licensed under the GNU GPL v3. See LICENSE and NOTICE.
+ */
+
+package com.ozyern.exhale.betterlyrics.models
+
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
+
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class TTMLResponse(
+    @JsonNames("ttml", "lyrics")
+    val ttml: String = "",
+    @SerialName("provider")
+    val provider: String? = null,
+)
+
+@Serializable
+data class SearchResponse(
+    val results: List<Track>,
+)
+
+@Serializable
+data class Track(
+    val title: String,
+    val artist: String,
+    val album: String? = null,
+    val duration: Double,
+    val lyrics: Lyrics? = null,
+)
+
+@Serializable
+data class Lyrics(
+    val lines: List<Line>,
+)
+
+@Serializable
+data class Line(
+    val text: String,
+    val startTime: Double,
+    val words: List<Word>? = null,
+)
+
+@Serializable
+data class Word(
+    val text: String,
+    val startTime: Double,
+    val endTime: Double,
+)

@@ -1,0 +1,387 @@
+/**
+ * Convx Project (C) 2026
+ * Licensed under GPL-3.0 | See git history for contributors
+ */
+
+package com.ozyern.exhale.ui.screens.settings
+
+import com.ozyern.exhale.ui.component.settingsGlyph
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.ozyern.exhale.R
+import com.ozyern.exhale.ui.component.IosPageSheet
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.ozyern.exhale.ui.component.SettingsGlyph
+import com.ozyern.exhale.ui.component.SymbolIcon
+import com.ozyern.exhale.ui.component.groupedCard
+import com.ozyern.exhale.ui.component.sf
+import com.ozyern.exhale.ui.ios.compat.HorizontalDivider
+import com.ozyern.exhale.ui.ios.compat.Text
+import com.ozyern.exhale.ui.ios.foundation.IosColors
+import com.ozyern.exhale.ui.ios.foundation.IosMetrics
+import com.ozyern.exhale.ui.ios.foundation.IosTheme
+import com.ozyern.exhale.ui.ios.foundation.iosRowPress
+
+/** What a settings row does when tapped. */
+sealed interface SettingsAction {
+    data class Route(val route: String) : SettingsAction
+    data object PlayerDesign : SettingsAction
+    data object LyricsStyle : SettingsAction
+    data object AppleMusicImport : SettingsAction
+}
+
+/** One row: a coloured glyph tile, a name, and where it goes. */
+data class SettingsLink(
+    val title: String,
+    val icon: Int,
+    val tint: IosColors.() -> Color,
+    val action: SettingsAction,
+    val subtitle: String? = null,
+    /** Extra words people search with that are not in the title. */
+    val keywords: String = "",
+)
+
+data class SettingsLinkGroup(val title: String?, val links: List<SettingsLink>)
+
+/** A root category and the page it opens. */
+data class SettingsHub(
+    val id: String,
+    val title: String,
+    val icon: Int,
+    val tint: IosColors.() -> Color,
+    val groups: List<SettingsLinkGroup>,
+) {
+    val route get() = "settings/hub/$id"
+    fun asLink() = SettingsLink(title, icon, tint, SettingsAction.Route(route))
+}
+
+private fun route(r: String) = SettingsAction.Route(r)
+
+/** The settings tree: root categories, the pages they open, and every destination under them. */
+object SettingsHubs {
+    val player = SettingsHub(
+        "player", "Player & Lyrics", R.drawable.glyph_main_display, { systemPink },
+        listOf(
+            SettingsLinkGroup(
+                "Player",
+                listOf(
+                    SettingsLink("Player design", R.drawable.glyph_tap, { systemPink }, SettingsAction.PlayerDesign,
+                        "Card, Vinyl, Clover, Studio — live previews", "theme layout background seek bar slider up next shadow volume bar"),
+                    SettingsLink("Controls & layout", R.drawable.glyph_controls, { systemIndigo }, route("settings/appearance/advanced"),
+                        "Thumbnail, mini player, buttons and badges", "mini player comment button audio quality badge thumbnail"),
+                    SettingsLink("Player icons", R.drawable.glyph_buttons, { systemOrange }, route("settings/appearance/playericons"),
+                        "Choose the playback control icons"),
+                    SettingsLink("Canvas", R.drawable.glyph_canvas, { systemTeal }, route("settings/appearance/canvas"),
+                        "Animated artwork behind the player", "video animated artwork"),
+                    SettingsLink("Ambient Mode", R.drawable.glyph_fullscreen, { systemIndigo }, route("settings/ambient"),
+                        "Canvas, lyrics and controls for a fullscreen listening view", "ambient fullscreen landscape canvas progress ring"),
+                ),
+            ),
+            SettingsLinkGroup(
+                "Lyrics",
+                listOf(
+                    SettingsLink("Lyrics style", R.drawable.glyph_eye, { systemPink }, SettingsAction.LyricsStyle,
+                        "Animation, position, scrolling and swipe — live preview", "animation karaoke word by word studio position auto scroll swipe"),
+                    SettingsLink("Lyrics effects", R.drawable.glyph_lyrics_effects, { systemPink }, route("settings/lyrics"),
+                        "Style, fonts, size, glow and blur", "flamingo font size glow blur studio standard"),
+                    SettingsLink("Text & layout", R.drawable.glyph_lines, { systemOrange }, route("settings/appearance"),
+                        "Text size, spacing and full-screen lyrics", "size spacing fullscreen"),
+                    SettingsLink("Sources & priority", R.drawable.glyph_priority, { systemBlue }, route("settings/content/advanced"),
+                        "Choose and order lyric providers", "provider youlyplus paxsenix lrclib"),
+                    SettingsLink("Romanization", R.drawable.glyph_translate, { systemTeal }, route("settings/content/romanization"),
+                        "Show lyrics in Latin letters", "japanese korean chinese cyrillic"),
+                    SettingsLink("AI translation", R.drawable.glyph_target, { systemPurple }, route("settings/ai"),
+                        "Provider, model and target language", "openrouter deepl api key"),
+                ),
+            ),
+        ),
+    )
+
+    val playback = SettingsHub(
+        "playback", "Playback & Audio", R.drawable.glyph_main_sound, { systemRed },
+        listOf(
+            SettingsLinkGroup(
+                "Sound",
+                listOf(
+                    SettingsLink("Equalizer", R.drawable.glyph_mixer, { systemGreen }, route("settings/equalizer"), "Shape the sound", "eq bass treble"),
+                    SettingsLink("Quality & sound", R.drawable.glyph_gem, { systemBlue }, route("settings/player"),
+                        "Audio quality, normalization and skip silence", "quality normalization loudness silence"),
+                    SettingsLink("Song transitions", R.drawable.glyph_crossfade, { systemPurple }, route("settings/song_transitions"),
+                        "Crossfade, gapless and Automix", "crossfade gapless automix dj mixing"),
+                    SettingsLink("Bit-perfect output", R.drawable.glyph_bit_perfect, { systemIndigo }, route("settings/bit_perfect"),
+                        "Lossless straight to a USB or built-in DAC", "bit perfect bitperfect usb dac exclusive hi-res lossless mixer"),
+                ),
+            ),
+            SettingsLinkGroup(
+                "Queue & behaviour",
+                listOf(
+                    SettingsLink("Queue & autoplay", R.drawable.glyph_queue, { systemOrange }, route("settings/player"),
+                        "Persistent queue, similar songs, shuffle memory", "persistent queue autoplay similar shuffle repeat"),
+                    SettingsLink("Bluetooth & output", R.drawable.glyph_cast, { systemIndigo }, route("settings/player"),
+                        "Resume on connect, pause when muted, Cast", "bluetooth cast chromecast mute"),
+                ),
+            ),
+            SettingsLinkGroup(
+                "Advanced",
+                listOf(
+                    SettingsLink("Advanced playback", R.drawable.glyph_advanced, { systemGray }, route("settings/player/advanced"),
+                        "Offload, bit-perfect and queue rules", "offload bit perfect duplicates history duration"),
+                    SettingsLink("Streaming sources", R.drawable.glyph_streams, { systemTeal }, route("settings/player/jio"),
+                        "TIDAL lossless and JioSaavn", "tidal flac lossless token jiosaavn saavn"),
+                    SettingsLink("AI DJ analysis", R.drawable.glyph_dj, { systemPurple }, route("ai_dj_set"),
+                        "Analyze songs and build a mix", "bpm key mix analysis"),
+                ),
+            ),
+        ),
+    )
+
+    val appearance = SettingsHub(
+        "appearance", "Appearance", R.drawable.glyph_main_style, { systemPurple },
+        listOf(
+            SettingsLinkGroup(
+                "Theme & colors",
+                listOf(
+                    SettingsLink("Theme", R.drawable.glyph_palette, { systemPurple }, route("settings/appearance/theme"), "Accent, dark mode and pure black", "dark light accent color"),
+                    SettingsLink("Presets", R.drawable.glyph_presets, { systemPink }, route("settings/appearance/presets"), "Ready-made looks"),
+                    SettingsLink("Make your own", R.drawable.glyph_pencil, { systemOrange }, route("settings/appearance/diy"), "Design a theme from scratch", "diy"),
+                    SettingsLink("Clear Chem", R.drawable.glyph_glass, { systemCyan }, route("settings/appearance/liquidglass"), "Blur, tint, highlights and lens", "glass blur"),
+                ),
+            ),
+            SettingsLinkGroup(
+                "App",
+                listOf(
+                    SettingsLink("Font", R.drawable.glyph_font, { systemGray }, route("settings/appearance/font"), "App typeface"),
+                    SettingsLink("App icon", R.drawable.glyph_app_icon, { systemBlue }, route("settings/appearance/appicon"), "Home screen icon"),
+                    SettingsLink("Layout & home", R.drawable.glyph_layout, { systemGreen }, route("settings/appearance"),
+                        "Language, default tab, density, home", "language default tab density refresh rate"),
+                    SettingsLink("Home feed order", R.drawable.glyph_reorder, { systemOrange }, route("settings/home_feed_order"), "Arrange home sections"),
+                ),
+            ),
+            SettingsLinkGroup(
+                "Advanced",
+                listOf(
+                    SettingsLink("Advanced appearance", R.drawable.glyph_advanced, { systemGray }, route("settings/appearance/advanced"),
+                        "Grids, corners, blur and overscroll", "grid corner radius blur overscroll pure black"),
+                ),
+            ),
+        ),
+    )
+
+    val library = SettingsHub(
+        "library", "Library & Content", R.drawable.glyph_library, { systemOrange },
+        listOf(
+            SettingsLinkGroup(
+                "Content",
+                listOf(
+                    SettingsLink("Region & filters", R.drawable.glyph_language, { systemBlue }, route("settings/content"),
+                        "Language, country, explicit, Shorts, data saver", "language country explicit shorts data saver video"),
+                    SettingsLink("Artist pages & home", R.drawable.glyph_artist, { systemPink }, route("settings/content/advanced"),
+                        "Artist videos, quick picks, chart length", "artist background video quick picks"),
+                ),
+            ),
+            SettingsLinkGroup(
+                "Local music",
+                listOf(
+                    SettingsLink("Music folders", R.drawable.glyph_folder, { systemOrange }, route("settings/player/local_folders"), "Choose folders to scan", "local files"),
+                    SettingsLink("Scan local files", R.drawable.glyph_scan, { systemGreen }, route("settings/scan_music"), "Find songs on this device"),
+                    SettingsLink("Network storage", R.drawable.glyph_server, { systemGray }, route("settings/network_storage"), "SMB and WebDAV shares", "smb webdav nas"),
+                ),
+            ),
+            SettingsLinkGroup(
+                null,
+                listOf(SettingsLink("Modules", R.drawable.glyph_modules, { systemBlue }, route("settings/modules"), "Music sources and add-ons", "plugins extensions")),
+            ),
+        ),
+    )
+
+    val accounts = SettingsHub(
+        "accounts", "Accounts & Services", R.drawable.glyph_main_accounts, { systemGreen },
+        listOf(
+            SettingsLinkGroup(
+                "Accounts",
+                listOf(
+                    SettingsLink("YouTube Music", R.drawable.glyph_person, { systemRed }, route("settings/account"), "Sign-in, sync and ListenBrainz", "login youtube sync listenbrainz"),
+                    SettingsLink("Spotify", R.drawable.glyph_spotify, { systemGreen }, route("settings/spotify"), "Connect and import playlists", "import"),
+                    SettingsLink("Apple Music import", R.drawable.glyph_notes_import, { systemRed }, SettingsAction.AppleMusicImport, "Import playlists from a link or export", "apple music playlist import export"),
+                    SettingsLink("Connected devices", R.drawable.glyph_devices, { systemBlue }, route("settings/connected_devices"), "Exhale for Windows on your Wi-Fi", "pc windows desktop computer connect pair remote handoff continue"),
+                    SettingsLink("Exhale for Wear OS", R.drawable.glyph_watch, { systemIndigo }, route("settings/wear"), "Now playing and lyrics on your watch", "watch wear os smartwatch wrist install oneplus galaxy pixel"),
+                    SettingsLink("Discord", R.drawable.glyph_discord, { systemIndigo }, route("settings/integrations/discord"), "Listening status", "rich presence"),
+                    SettingsLink("Last.fm", R.drawable.glyph_lastfm, { systemRed }, route("settings/integrations/lastfm"), "Scrobbling", "scrobble"),
+                ),
+            ),
+            SettingsLinkGroup(
+                "Services",
+                listOf(
+                    SettingsLink("Network & proxy", R.drawable.glyph_proxy, { systemGray }, route("settings/network"), "IP version and proxy", "proxy ipv6 ipv4 network"),
+                ),
+            ),
+        ),
+    )
+
+    val privacy = SettingsHub(
+        "privacy", "Privacy & Storage", R.drawable.glyph_main_privacy, { systemBlue },
+        listOf(
+            SettingsLinkGroup(
+                null,
+                listOf(
+                    SettingsLink("Privacy", R.drawable.glyph_lock, { systemBlue }, route("settings/privacy"), "History and screenshots", "pause history clear history screenshot"),
+                    SettingsLink("Storage", R.drawable.glyph_storage, { systemGray }, route("settings/storage"), "Downloads and caches", "cache downloads clear"),
+                    SettingsLink("Backup & restore", R.drawable.glyph_restore, { systemGreen }, route("settings/backup_restore"), "Save or restore your library", "backup import export"),
+                ),
+            ),
+        ),
+    )
+
+    val help = SettingsHub(
+        "help", "Help & About", R.drawable.settings_help_about, { systemGray },
+        listOf(
+            SettingsLinkGroup(
+                null,
+                listOf(
+                    SettingsLink("Crash report", R.drawable.glyph_bug, { systemRed }, route("settings/help/crash_logs"), "View or share the latest crash"),
+                    SettingsLink("Playback logs", R.drawable.glyph_report, { systemOrange }, route("settings/content/advanced"), "Troubleshoot playback", "logs client probe"),
+                    SettingsLink("Changelog", R.drawable.glyph_whats_new, { systemBlue }, route("settings/changelog"), "What's new"),
+                    SettingsLink("About", R.drawable.glyph_info, { systemGray }, route("settings/about"), "Version, licenses and project"),
+                ),
+            ),
+        ),
+    )
+
+    val all = listOf(player, playback, appearance, library, accounts, privacy, help)
+
+    fun byId(id: String?) = all.firstOrNull { it.id == id }
+}
+
+/** Which settings sheet is open; one app-wide slot so no two screens can each open their own. */
+object SettingsSheets {
+    var open by mutableStateOf<SettingsAction?>(null)
+}
+
+/** Runs a row's action: a page, or one of the sheets that open over the current screen. */
+@Composable
+fun rememberSettingsActionHandler(navController: NavController): (SettingsAction) -> Unit = { action ->
+    when (action) {
+        is SettingsAction.Route -> navController.navigate(action.route)
+        SettingsAction.PlayerDesign, SettingsAction.LyricsStyle, SettingsAction.AppleMusicImport -> SettingsSheets.open = action
+    }
+}
+
+/** Hosted once at the app root; shows whichever settings sheet is open. */
+@Composable
+fun SettingsSheetHost(navController: NavController) {
+    val close = { SettingsSheets.open = null }
+    when (SettingsSheets.open) {
+        SettingsAction.PlayerDesign -> IosPageSheet("Player design", close) {
+            PlayerDesignSheetContent(onMoreOptions = {
+                close()
+                navController.navigate("settings/appearance/playertheme")
+            })
+        }
+        SettingsAction.LyricsStyle -> IosPageSheet("Lyrics style", close) { LyricsAnimationSheetContent() }
+        SettingsAction.AppleMusicImport -> AppleMusicImportDialogHost(
+            navController = navController,
+            onCloseSheet = { SettingsSheets.open = null },
+        )
+        else -> Unit
+    }
+}
+
+/** A category's page: its groups of rows, iOS inset-grouped. */
+@Composable
+fun SettingsHubScreen(navController: NavController, hub: SettingsHub) {
+    val onAction = rememberSettingsActionHandler(navController)
+    SettingsPage(navController = navController, title = hub.title, horizontalPadding = 16.dp) {
+        SettingsHubBody(hub, onAction)
+    }
+}
+
+@Composable
+fun ColumnScope.SettingsHubBody(hub: SettingsHub, onAction: (SettingsAction) -> Unit) {
+    hub.groups.forEachIndexed { index, group ->
+        if (index > 0) Spacer(Modifier.height(28.dp))
+        SettingsLinkCard(group.title, group.links, onAction)
+    }
+}
+
+@Composable
+fun SettingsLinkCard(
+    title: String?,
+    links: List<SettingsLink>,
+    onAction: (SettingsAction) -> Unit,
+    trailing: (SettingsLink) -> String? = { null },
+    selected: SettingsLink? = null,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        if (title != null) Text(
+            title,
+            style = IosTheme.typography.footnote,
+            fontWeight = FontWeight.SemiBold,
+            color = IosTheme.colors.secondaryLabel,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+        )
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .groupedCard(),
+        ) {
+            links.forEachIndexed { i, link ->
+                if (i > 0) HorizontalDivider(
+                    Modifier.padding(start = 16.dp + IosMetrics.IconTileSize + 14.dp),
+                    color = IosTheme.colors.separator,
+                    thickness = IosMetrics.SeparatorThickness,
+                )
+                SettingsLinkRow(link, trailing(link), selected == link) { onAction(link.action) }
+            }
+        }
+    }
+}
+
+@Composable
+fun SettingsLinkRow(link: SettingsLink, trailing: String?, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .then(if (selected) Modifier.background(IosTheme.colors.systemFill) else Modifier)
+            .iosRowPress(onClick = onClick)
+            .defaultMinSize(minHeight = 52.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SettingsGlyph(settingsGlyph(link.icon))
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(link.title, style = IosTheme.typography.body, color = IosTheme.colors.label)
+            if (link.subtitle != null) Text(
+                link.subtitle,
+                style = IosTheme.typography.footnote,
+                color = IosTheme.colors.secondaryLabel,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (trailing != null) {
+            Text(trailing, style = IosTheme.typography.body, color = IosTheme.colors.secondaryLabel, maxLines = 1)
+            Spacer(Modifier.width(8.dp))
+        }
+        SymbolIcon(symbol = sf("chevron.right"), contentDescription = null, size = 14.dp, tint = IosTheme.colors.tertiaryLabel)
+    }
+}

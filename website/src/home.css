@@ -1,0 +1,797 @@
+/* ==========================================================================
+   Home — the page below the hero, in the hero's own light.
+
+   The hero is gold ribbons on black, metallic type in DisplaySans and white
+   or glass pills. Everything after it used to fall back to the app's four
+   accents (rose, ember, iris, cyan), so the page changed brands at the first
+   scroll. This retints those tokens to the hero's golds for the home page
+   only, and brings its type and buttons along.
+
+   Every rule is scoped under `.home`: this file is emitted before styles.css,
+   so the extra class is what lets it win.
+   ========================================================================== */
+
+.home {
+  --gold-1: #ffe082;
+  --gold-2: #ffca28;
+  --gold-3: #ffb300;
+  --gold-4: #ff8f00;
+  --gold-metal: linear-gradient(135deg, var(--gold-1) 0%, var(--gold-2) 35%, var(--gold-3) 65%, var(--gold-4) 100%);
+  --display: 'DisplaySans', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* The four app accents, as four golds: honey, amber, copper, champagne. */
+  --rose: var(--gold-3);
+  --ember: var(--gold-2);
+  --iris: var(--gold-4);
+  --cyan: var(--gold-1);
+}
+
+/* ------------------------------------------------------------------ type */
+
+.home .headline,
+.home .bigtitle,
+.home .hl-title,
+.home .film-title,
+.home .ft-title,
+.home .fx-title,
+.home .facts dd,
+.home .open-facts dt {
+  font-family: var(--display);
+}
+
+.home .headline,
+.home .bigtitle,
+.home .hl-title,
+.home .film-title {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.home .ft-title,
+.home .fx-title {
+  letter-spacing: -0.012em;
+}
+
+/* A word in .words is an inline block, and gradient text only paints inside
+   its box, so the gold ones get room below for their descenders. */
+.home .words span.gold {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+/* The hero's "506": metallic gold, glowing a little. */
+.home .gold,
+.home .words.in span.gold {
+  background: var(--gold-metal);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 18px rgba(255, 179, 0, 0.32));
+  animation: khBrandGlow 6s ease-in-out infinite alternate;
+}
+
+/* Eyebrows take the gold too, so every section opens on the same note. */
+.home .kicker,
+.home .film-kicker,
+.home .ft-kicker,
+.home .hl-kick {
+  color: var(--gold-2);
+  letter-spacing: 0.01em;
+}
+
+.home .lede,
+.home .ft-body,
+.home .fx-body,
+.home .hl-cap {
+  color: #a1a1a6;
+}
+
+/* ------------------------------------------------------------- surfaces */
+
+/* A card lit from below in gold, with a rim of light along its top edge:
+   the ribbon's edge, small. */
+.home .hl-card,
+.home .ft,
+.home .tour-lyrics,
+.home .getit,
+.home .open-copy,
+.home .open-build {
+  border: 1px solid rgba(255, 214, 120, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 150, 0.14),
+    0 24px 60px -24px rgba(0, 0, 0, 0.9);
+}
+
+.home .hl-card:hover,
+.home .ft:hover {
+  border-color: rgba(255, 214, 120, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 150, 0.28),
+    0 28px 60px -18px rgba(0, 0, 0, 0.95),
+    0 0 44px -10px rgba(255, 179, 0, 0.38);
+}
+
+.home .hl-card:nth-child(n) { --hl-wash: rgba(255, 179, 0, 0.3); }
+.home .hl-card:nth-child(3n + 2) { --hl-wash: rgba(255, 143, 0, 0.32); }
+.home .hl-card:nth-child(3n + 3) { --hl-wash: rgba(255, 224, 130, 0.24); }
+
+.home .ft:nth-child(n) { --glow: var(--gold-3); }
+.home .ft:nth-child(odd) { --glow: var(--gold-4); }
+
+.home .fx:nth-child(n) { --fx-accent: var(--gold-2); }
+.home .fx:nth-child(even) { --fx-accent: var(--gold-3); }
+
+/* Feature glyphs sit in a small gold-lit well instead of floating loose. */
+.home .fx-glyph {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 120%, rgba(255, 179, 0, 0.28), rgba(255, 179, 0, 0.06) 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 150, 0.18), inset 0 0 0 1px rgba(255, 214, 120, 0.1);
+}
+
+.home .fx {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.015));
+  border-color: rgba(255, 214, 120, 0.07);
+}
+
+.home .fx:hover {
+  border-color: rgba(255, 214, 120, 0.2);
+}
+
+/* ----------------------------------------------------------------- film */
+
+.home .film-frame {
+  box-shadow:
+    0 40px 140px -30px rgba(255, 160, 0, calc(0.5 * (1 - var(--film)))),
+    inset 0 1px 0 rgba(255, 230, 160, calc(0.3 * (1 - var(--film))));
+  border-color: rgba(255, 214, 120, calc(0.16 * (1 - var(--film))));
+}
+
+/* -------------------------------------------------------------- ambient */
+
+.home .ambient-orb-2 {
+  background: radial-gradient(circle, var(--gold-4) 0%, rgba(255, 143, 0, 0.4) 45%, transparent 70%);
+}
+
+.home .ambient-orb-3 {
+  background: radial-gradient(circle, #c7731a 0%, rgba(199, 115, 26, 0.35) 45%, transparent 70%);
+}
+
+/* -------------------------------------------------------------- buttons */
+
+/* The hero's pills: solid white for the one thing to do, glass for the rest. */
+.home .btn {
+  font-family: var(--display);
+  font-weight: 600;
+  color: #000;
+  background: #fff;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 255, 255, 0.2);
+}
+
+.home .btn:hover {
+  filter: none;
+  background: #f7f7fa;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), 0 0 36px rgba(255, 255, 255, 0.4);
+}
+
+.home .btn-ghost {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.home .btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 24px rgba(255, 255, 255, 0.18);
+}
+
+.home .textlink {
+  color: var(--gold-2);
+}
+
+/* ------------------------------------------------------------- download */
+
+/* The page closes the way it opened: the same gold ribbons, held under a
+   heavy vignette so the copy stays readable. */
+.home .getit {
+  background: #000;
+  isolation: isolate;
+}
+
+.home .getit-ribbon {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('/hero/banner-bg.png') center 62% / cover no-repeat;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.home .getit-ribbon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 45%, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.45) 60%, rgba(0, 0, 0, 0.7) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.5), transparent 30%, transparent 70%, rgba(0, 0, 0, 0.6));
+}
+
+.home .getit .lede {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.home .facts {
+  margin-top: 40px;
+  padding: 18px 30px;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 22px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 214, 120, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.home .facts dt {
+  color: rgba(255, 224, 150, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home .gold,
+  .home .words.in span.gold {
+    animation: none;
+  }
+
+  .home .tour-design .dock-demo-feed {
+    animation: none !important;
+  }
+}
+
+/* ----------------------------------------------------------- design bento */
+
+.home .tour-design .tour-design-lede {
+  margin: 18px auto 0;
+  max-width: 48ch;
+  text-wrap: balance;
+  color: rgba(245, 245, 247, 0.72);
+}
+
+.home .tour-design .ft {
+  background:
+    radial-gradient(90% 70% at 50% 108%, var(--aura, rgba(255, 179, 0, 0.24)), transparent 70%),
+    linear-gradient(180deg, rgba(24, 22, 20, 0.94) 0%, rgba(11, 10, 12, 0.98) 100%);
+  border-color: rgba(255, 214, 120, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 175, 0.16),
+    0 24px 64px -24px rgba(0, 0, 0, 0.92);
+}
+
+.home .tour-design .ft[data-aura='gold'] { --aura: rgba(255, 186, 66, 0.28); }
+.home .tour-design .ft[data-aura='amber'] { --aura: rgba(255, 200, 132, 0.34); }
+.home .tour-design .ft[data-aura='rose'] { --aura: rgba(244, 174, 152, 0.3); }
+.home .tour-design .ft[data-aura='crimson'] { --aura: rgba(235, 96, 128, 0.28); }
+
+.home .tour-design .ft:hover {
+  border-color: rgba(255, 214, 120, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 186, 0.28),
+    0 30px 70px -18px rgba(0, 0, 0, 0.95),
+    0 0 48px -12px var(--aura, rgba(255, 179, 0, 0.36));
+}
+
+.home .tour-design .ft-copy {
+  position: relative;
+  z-index: 2;
+}
+
+.home .tour-design .ft-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 5px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--gold-1);
+  background: rgba(255, 214, 120, 0.07);
+  border: 1px solid rgba(255, 214, 120, 0.14);
+}
+
+.home .tour-design .ft-kicker-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--gold-2);
+  background: radial-gradient(circle at 50% 120%, rgba(255, 179, 0, 0.38), rgba(255, 179, 0, 0.09) 75%);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 175, 0.2);
+}
+
+.home .tour-design .ft-kicker-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.home .tour-design .ft-title {
+  margin-top: 16px;
+  color: #f5f5f7;
+}
+
+.home .tour-design .ft-body {
+  margin-top: 10px;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: rgba(245, 245, 247, 0.68);
+}
+
+/* Wide liquid-glass dock showcase */
+.home .tour-design .ft-wide {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+  gap: clamp(22px, 3.2vw, 48px);
+  align-items: stretch;
+  padding-bottom: 0;
+}
+
+.home .tour-design .ft-wide .ft-copy {
+  padding-bottom: clamp(30px, 3.4vw, 44px);
+}
+
+.home .tour-design .dock-moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.home .tour-design .dock-mood-btn {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(245, 245, 247, 0.72);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s var(--settle);
+}
+
+.home .tour-design .dock-mood-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.home .tour-design .dock-mood-btn[aria-pressed='true'] {
+  color: #0b0a09;
+  background: var(--gold-metal);
+  border-color: rgba(255, 232, 175, 0.65);
+  box-shadow: 0 6px 20px -6px rgba(255, 179, 0, 0.55);
+}
+
+.home .tour-design .ft-wide .ft-dock {
+  position: relative;
+  margin: clamp(22px, 2.8vw, 32px) clamp(22px, 2.8vw, 32px) clamp(22px, 2.8vw, 32px) 0;
+  padding: 22px 18px 16px;
+  min-height: 292px;
+  border-radius: 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: #08070a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 24px 56px -22px rgba(0, 0, 0, 0.95);
+}
+
+.home .tour-design .dock-demo-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.home .tour-design .dock-demo-glow {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(65% 80% at 20% 25%, rgba(255, 92, 148, 0.48), transparent 64%),
+    radial-gradient(60% 80% at 82% 75%, rgba(255, 179, 0, 0.45), transparent 64%),
+    radial-gradient(50% 60% at 52% 40%, rgba(122, 92, 255, 0.42), transparent 68%),
+    #0e0b12;
+  transition: opacity 0.45s ease, filter 0.45s ease;
+}
+
+.home .tour-design .ft-dock[data-mood='gold'] .dock-demo-glow {
+  background:
+    linear-gradient(180deg, rgba(10, 8, 6, 0.15), rgba(10, 8, 6, 0.55)),
+    url('/hero/banner-bg.png') center 58% / cover no-repeat;
+}
+
+.home .tour-design .ft-dock[data-mood='dusk'] .dock-demo-glow {
+  background:
+    linear-gradient(180deg, rgba(12, 8, 18, 0.2), rgba(10, 8, 14, 0.55)),
+    url('/hero/601-ambient-a.jpg') center / cover no-repeat;
+}
+
+.home .tour-design .dock-demo-feed {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(176px, 1fr));
+  gap: 10px;
+  padding: 16px 14px 0;
+  width: 122%;
+  animation: dockFeedGlide 14s ease-in-out infinite alternate;
+}
+
+@keyframes dockFeedGlide {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-14%, 22px, 0); }
+}
+
+.home .tour-design .dock-demo-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.65);
+}
+
+.home .tour-design .dock-demo-tile img {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex: none;
+}
+
+.home .tour-design .dock-demo-tile b {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.home .tour-design .dock-demo-tile span {
+  display: block;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+}
+
+.home .tour-design .dock-demo-stack {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.home .tour-design .dock-demo-mini {
+  height: 54px;
+  border-radius: 999px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(26, 22, 28, 0.48);
+  backdrop-filter: blur(28px) saturate(190%) brightness(1.1);
+  -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 32px -12px rgba(0, 0, 0, 0.8);
+}
+
+.home .tour-design .dock-demo-cover {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  animation: dockCoverSpin 16s linear infinite;
+  animation-play-state: paused;
+}
+
+.home .tour-design .dock-demo-mini[data-playing='true'] .dock-demo-cover {
+  animation-play-state: running;
+  box-shadow: 0 0 0 1px rgba(255, 224, 150, 0.35), 0 0 14px rgba(255, 179, 0, 0.28);
+}
+
+@keyframes dockCoverSpin {
+  to { transform: rotate(360deg); }
+}
+
+.home .tour-design .dock-demo-track {
+  flex: 1;
+  min-width: 0;
+}
+
+.home .tour-design .dock-demo-track b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home .tour-design .dock-demo-track span {
+  display: block;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home .tour-design .dock-demo-mini-btn {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  transition: background 0.2s ease, transform 0.25s var(--settle);
+}
+
+.home .tour-design .dock-demo-mini-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.home .tour-design .dock-demo-mini-btn:active {
+  transform: scale(0.88);
+}
+
+.home .tour-design .dock-demo-mini-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.home .tour-design .dock {
+  height: 60px;
+  background: rgba(24, 20, 26, 0.46);
+  backdrop-filter: blur(28px) saturate(195%) brightness(1.12);
+  -webkit-backdrop-filter: blur(28px) saturate(195%) brightness(1.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 38px -14px rgba(0, 0, 0, 0.85);
+}
+
+.home .tour-design .dock-capsule {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.13));
+  backdrop-filter: blur(8px) saturate(165%) brightness(1.2);
+  -webkit-backdrop-filter: blur(8px) saturate(165%) brightness(1.2);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.56),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.24),
+    0 8px 20px -6px rgba(0, 0, 0, 0.55);
+}
+
+.home .tour-design .dock-tab {
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 9.5px;
+  font-weight: 500;
+}
+
+.home .tour-design .dock-tab svg {
+  width: 20px;
+  height: 20px;
+}
+
+.home .tour-design .dock-tab[data-on='true'] {
+  color: #ff4769;
+  font-weight: 600;
+}
+
+.home .tour-design .dock-demo-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2px 6px 0;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.home .tour-design .dock-demo-meta b {
+  font-weight: 600;
+  color: var(--gold-1);
+}
+
+/* Precision hardware phone frames on the four screenshot cards */
+.home .tour-design .ft-shot {
+  position: relative;
+  margin-top: auto;
+  padding: clamp(26px, 3vw, 38px) 13% 0;
+  display: flex;
+  justify-content: center;
+}
+
+.home .tour-design .ft-shot::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -10%;
+  width: 82%;
+  height: 75%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 70%, var(--aura, rgba(255, 179, 0, 0.28)), transparent 70%);
+  filter: blur(28px);
+  opacity: 0.78;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.45s ease, transform 0.55s var(--settle);
+}
+
+.home .tour-design .ft:hover .ft-shot::before {
+  opacity: 1;
+  transform: translateX(-50%) scale(1.06);
+}
+
+.home .tour-design .ft-shot::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  background: linear-gradient(180deg, transparent, rgba(11, 10, 12, 0.85));
+  pointer-events: none;
+  z-index: 4;
+}
+
+.home .tour-design .ft-phone {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 326px);
+  padding: 8px 8px 0;
+  border-radius: 38px 38px 0 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 240, 204, 0.42) 0%,
+    rgba(116, 110, 102, 0.34) 20%,
+    rgba(28, 26, 30, 0.96) 54%,
+    rgba(255, 220, 145, 0.3) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 224, 0.36),
+    0 28px 68px -18px rgba(0, 0, 0, 0.95);
+  transition: transform 0.65s var(--settle);
+}
+
+.home .tour-design .ft:hover .ft-phone {
+  transform: translateY(-6px) scale(1.015);
+}
+
+.home .tour-design .ft-phone::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  top: 24%;
+  width: 2.5px;
+  height: 48px;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(180deg, rgba(255, 240, 204, 0.55), rgba(140, 132, 124, 0.3));
+}
+
+.home .tour-design .ft-phone-screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 30px 30px 0 0;
+  background: #040406;
+  border-top: 2px solid #040406;
+  border-inline: 2px solid #040406;
+}
+
+.home .tour-design .ft-phone-camera {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #282c42, #040406 70%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  z-index: 3;
+}
+
+.home .tour-design .ft-phone-glare {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    126deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.03) 26%,
+    transparent 52%
+  );
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.45s ease;
+}
+
+.home .tour-design .ft:hover .ft-phone-glare {
+  opacity: 0.85;
+}
+
+.home .tour-design .ft-phone-screen img {
+  display: block;
+  width: 100%;
+  height: clamp(360px, 36vw, 472px);
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+.home .tour-design .ft:hover .ft-phone-screen img {
+  transform: none;
+}
+
+@media (max-width: 999px) {
+  .home .tour-design .tour-design-lede {
+    margin-inline: 0;
+  }
+
+  .home .tour-design .ft-wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home .tour-design .ft-wide .ft-copy {
+    padding-bottom: 0;
+  }
+
+  .home .tour-design .ft-wide .ft-dock {
+    margin: 0 18px 20px;
+    min-height: 270px;
+  }
+
+  .home .tour-design .ft-shot {
+    padding-inline: 11%;
+  }
+
+  .home .tour-design .ft-phone-screen img {
+    height: min(94vw, 416px);
+  }
+}
+
+@media (max-width: 520px) {
+  .home .tour-design .dock-moods {
+    gap: 6px;
+  }
+
+  .home .tour-design .dock-mood-btn {
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+}
